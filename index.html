@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AI導入代行サポーター｜ChatGPT・Gemini・Copilot・Claude</title>
+<style>
+  :root{
+    --bg:#ffffff; --panel:#ffffff; --line:#ececf1; --soft:#f7f7fb;
+    --ink:#1f2330; --sub:#6b7280; --accent:#0ea5a4; --accent2:#2563eb;
+    --ok:#16a34a; --warn:#d97706; --radius:16px; --shadow:0 6px 24px rgba(20,20,40,.06);
+    --gpt:#10a37f; --gem:#4285f4; --cop:#d83b01; --cla:#d97757;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,"Hiragino Kaku Gothic ProN","Yu Gothic UI","Meiryo",sans-serif;
+    background:var(--bg);color:var(--ink);line-height:1.7;-webkit-text-size-adjust:100%}
+  a{color:var(--accent2)}
+  header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.9);backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);padding:14px 18px}
+  .wrap{max-width:880px;margin:0 auto;padding:0 16px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px}
+  .logo{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--accent2),var(--accent));flex:none}
+  .tag{font-size:12px;color:var(--sub);font-weight:600}
+  main{padding:18px 0 80px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    padding:18px;margin:14px 0;box-shadow:var(--shadow)}
+  h2{font-size:16px;margin:0 0 4px;display:flex;align-items:center;gap:8px}
+  h3{font-size:14.5px;margin:16px 0 6px}
+  .num{width:24px;height:24px;border-radius:8px;background:var(--soft);border:1px solid var(--line);
+    display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:var(--accent);flex:none}
+  .hint{color:var(--sub);font-size:13px;margin:2px 0 12px}
+  .btn{appearance:none;border:0;border-radius:12px;padding:12px 16px;font-size:15px;font-weight:800;
+    cursor:pointer;background:linear-gradient(135deg,var(--accent2),var(--accent));color:#fff;
+    transition:.15s;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+  .btn:hover{filter:brightness(1.05)} .btn:active{transform:translateY(1px)}
+  .btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+  .btn.sm{padding:7px 12px;font-size:13px;border-radius:10px}
+  .muted{color:var(--sub);font-size:12px}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+  .chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font-size:13px;
+    font-weight:700;cursor:pointer;color:var(--sub)}
+  .chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  table{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}
+  th,td{border:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+  th{background:var(--soft);font-size:12.5px;white-space:nowrap}
+  details{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--soft);margin-top:10px}
+  summary{cursor:pointer;font-weight:700;font-size:14px}
+  .footer{text-align:center;color:var(--sub);font-size:12px;margin-top:24px}
+  .out{white-space:pre-wrap;background:var(--soft);border:1px solid var(--line);border-radius:12px;
+    padding:12px;font-size:14px;min-height:20px}
+  .copybar{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
+
+  /* AIカード */
+  .aigrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+  @media(max-width:640px){.aigrid{grid-template-columns:1fr}}
+  .aicard{border:1px solid var(--line);border-radius:14px;padding:14px;background:#fff}
+  .aicard .aname{font-weight:800;font-size:16px;display:flex;align-items:center;gap:8px}
+  .dot{width:12px;height:12px;border-radius:50%;flex:none}
+  .aicard .oneword{font-size:13px;font-weight:700;margin:4px 0 8px;padding:4px 10px;border-radius:8px;display:inline-block;background:var(--soft)}
+  .aicard ul{margin:6px 0;padding-left:18px;font-size:13px}
+  .aicard li{margin:3px 0}
+  .price{font-size:12.5px;color:var(--sub);border-top:1px dashed var(--line);margin-top:8px;padding-top:8px}
+
+  /* 診断 */
+  .q{margin:14px 0}
+  .q .qt{font-weight:700;font-size:14px;margin-bottom:6px}
+  .opts{display:flex;gap:6px;flex-wrap:wrap}
+  .opt{border:1px solid var(--line);background:#fff;border-radius:12px;padding:9px 13px;font-size:13.5px;
+    font-weight:600;cursor:pointer;color:var(--ink)}
+  .opt.on{background:var(--accent2);color:#fff;border-color:var(--accent2)}
+  .result{border:2px solid var(--accent);border-radius:14px;padding:16px;margin-top:14px;background:#f0fdfa;display:none}
+  .result .rname{font-size:20px;font-weight:800}
+
+  /* ステップ */
+  .steps{counter-reset:st;margin:8px 0 0;padding:0;list-style:none}
+  .steps li{counter-increment:st;position:relative;padding:6px 0 6px 34px;font-size:13.5px}
+  .steps li::before{content:counter(st);position:absolute;left:0;top:8px;width:22px;height:22px;border-radius:50%;
+    background:var(--accent2);color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center}
+
+  /* チェックリスト */
+  .check{display:flex;align-items:flex-start;gap:8px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:14px}
+  .check input{width:18px;height:18px;margin-top:4px;flex:none}
+  .badge{font-size:11px;font-weight:800;border-radius:6px;padding:2px 7px;color:#fff;flex:none}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap brand">
+    <div class="logo"></div>
+    <div>
+      AI導入代行サポーター
+      <div class="tag">ChatGPT・Gemini・Copilot・Claude ｜ AIがわからない人への説明＆導入をぜんぶサポート</div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ナビ -->
+  <div class="chips" style="margin-top:6px">
+    <span class="chip" onclick="jump('hikaku')">📊 4つのAI比較</span>
+    <span class="chip" onclick="jump('shindan')">🔍 かんたん診断</span>
+    <span class="chip" onclick="jump('donyu')">📱 導入手順</span>
+    <span class="chip" onclick="jump('hearing')">📝 ヒアリング</span>
+    <span class="chip" onclick="jump('menu')">💰 料金メニュー例</span>
+    <span class="chip" onclick="jump('talk')">💬 トーク・文例</span>
+  </div>
+
+  <!-- 比較 -->
+  <section class="card" id="hikaku">
+    <h2><span class="num">📊</span> 4つのAI 早わかり比較</h2>
+    <p class="hint">お客様に見せながら説明できる一覧です。むずかしい言葉を使わず「一言でいうと」で伝えるのがコツ。</p>
+
+    <div class="aigrid">
+      <div class="aicard">
+        <div class="aname"><span class="dot" style="background:var(--gpt)"></span>ChatGPT（チャットGPT）</div>
+        <span class="oneword">一言でいうと：いちばん有名な「なんでも相談役」</span>
+        <ul>
+          <li>会話が自然で、質問・相談・文章作成なんでも得意</li>
+          <li>スマホアプリが使いやすく、音声でおしゃべりもできる</li>
+          <li>画像を作ったり、写真を見せて質問もできる</li>
+          <li>迷ったらコレ。初心者の1台目におすすめ</li>
+        </ul>
+        <div class="price">無料で十分使える／有料プラン Plus：月 約3,000円（$20）<br>作っている会社：OpenAI（アメリカ）</div>
+      </div>
+
+      <div class="aicard">
+        <div class="aname"><span class="dot" style="background:var(--gem)"></span>Gemini（ジェミニ）</div>
+        <span class="oneword">一言でいうと：Googleユーザーに最強の「調べもの係」</span>
+        <ul>
+          <li>Google製。検索・地図・Gmail・カレンダーと連携できる</li>
+          <li>Androidスマホなら最初から入っていることも多い</li>
+          <li>最新情報の検索・調べものに強い</li>
+          <li>Gmail・Androidをよく使う人におすすめ</li>
+        </ul>
+        <div class="price">無料で十分使える／有料プラン Google AI Pro：月 約2,900円<br>作っている会社：Google（アメリカ）</div>
+      </div>
+
+      <div class="aicard">
+        <div class="aname"><span class="dot" style="background:var(--cop)"></span>Copilot（コパイロット）</div>
+        <span class="oneword">一言でいうと：WordやExcelの中で働く「仕事の助手」</span>
+        <ul>
+          <li>Microsoft製。Windowsパソコンに標準で入っている</li>
+          <li>Word・Excel・Outlookの中で直接手伝ってくれる（有料版）</li>
+          <li>資料作成・表計算・メール処理など「仕事」に強い</li>
+          <li>会社や事務作業でOfficeを使う人におすすめ</li>
+        </ul>
+        <div class="price">無料で十分使える／有料プラン Copilot Pro：月 約3,200円<br>作っている会社：Microsoft（アメリカ）</div>
+      </div>
+
+      <div class="aicard">
+        <div class="aname"><span class="dot" style="background:var(--cla)"></span>Claude（クロード）</div>
+        <span class="oneword">一言でいうと：文章がていねいな「言葉のプロ」</span>
+        <ul>
+          <li>文章力・読解力が高く、自然でていねいな日本語が得意</li>
+          <li>長い資料の要約、お手紙・ブログ・ビジネス文書に強い</li>
+          <li>落ち着いた誠実な答え方で、安心感がある</li>
+          <li>文章をよく書く人・じっくり相談したい人におすすめ</li>
+        </ul>
+        <div class="price">無料で十分使える／有料プラン Pro：月 約3,000円（$20）<br>作っている会社：Anthropic（アメリカ）</div>
+      </div>
+    </div>
+
+    <details>
+      <summary>くわしい比較表（お客様に見せる用）</summary>
+      <table>
+        <tr><th></th><th>ChatGPT</th><th>Gemini</th><th>Copilot</th><th>Claude</th></tr>
+        <tr><th>会社</th><td>OpenAI</td><td>Google</td><td>Microsoft</td><td>Anthropic</td></tr>
+        <tr><th>得意なこと</th><td>会話・相談・なんでも</td><td>検索・調べもの・Google連携</td><td>Word/Excel・仕事の資料</td><td>文章作成・要約・読解</td></tr>
+        <tr><th>無料でできる？</th><td>◎ 十分使える</td><td>◎ 無料枠が大きい</td><td>◎ 十分使える</td><td>◎ 十分使える</td></tr>
+        <tr><th>有料プラン</th><td>月 約3,000円</td><td>月 約2,900円</td><td>月 約3,200円</td><td>月 約3,000円</td></tr>
+        <tr><th>スマホアプリ</th><td>◎ とても使いやすい</td><td>◎ Androidと相性◎</td><td>○</td><td>◎</td></tr>
+        <tr><th>音声会話</th><td>◎</td><td>◎</td><td>○</td><td>◎</td></tr>
+        <tr><th>画像生成</th><td>◎</td><td>◎</td><td>○</td><td>×（文章特化）</td></tr>
+        <tr><th>向いている人</th><td>初心者・迷ったら</td><td>Gmail/Android派</td><td>Office/Windows派</td><td>文章を書く人</td></tr>
+      </table>
+      <p class="muted">※料金は2026年7月時点の目安です。変わることがあるので、契約前に公式サイトで最新料金をご確認ください。</p>
+    </details>
+  </section>
+
+  <!-- 診断 -->
+  <section class="card" id="shindan">
+    <h2><span class="num">🔍</span> どのAIが合う？ かんたん診断</h2>
+    <p class="hint">お客様に4つ質問するだけで、おすすめのAIがわかります。ヒアリングしながらタップしてください。</p>
+
+    <div class="q" data-q="1">
+      <div class="qt">Q1. 普段いちばん使っているのは？</div>
+      <div class="opts">
+        <span class="opt" data-s="gem:2">GmailやAndroidスマホ</span>
+        <span class="opt" data-s="cop:2">Word・Excel・Windowsのパソコン</span>
+        <span class="opt" data-s="gpt:1,cla:1">iPhone（特にこだわりなし）</span>
+        <span class="opt" data-s="gpt:2">LINEくらいしか使わない</span>
+      </div>
+    </div>
+    <div class="q" data-q="2">
+      <div class="qt">Q2. AIにいちばん手伝ってほしいことは？</div>
+      <div class="opts">
+        <span class="opt" data-s="gem:2">調べもの・検索</span>
+        <span class="opt" data-s="cla:2">文章をきれいに書きたい</span>
+        <span class="opt" data-s="cop:2">仕事の資料・表を作りたい</span>
+        <span class="opt" data-s="gpt:2">なんでも気軽に相談したい</span>
+      </div>
+    </div>
+    <div class="q" data-q="3">
+      <div class="qt">Q3. パソコンは使いますか？</div>
+      <div class="opts">
+        <span class="opt" data-s="gpt:1,gem:1">ほぼスマホだけ</span>
+        <span class="opt" data-s="cop:1">仕事でパソコンを使う</span>
+        <span class="opt" data-s="">両方バランスよく</span>
+      </div>
+    </div>
+    <div class="q" data-q="4">
+      <div class="qt">Q4. 月にお金をかけられそう？</div>
+      <div class="opts">
+        <span class="opt" data-s="" data-free="1">まずは無料ではじめたい</span>
+        <span class="opt" data-s="">月3,000円くらいならOK</span>
+      </div>
+    </div>
+
+    <button class="btn" onclick="diagnose()">診断結果を見る</button>
+
+    <div class="result" id="result">
+      <div class="muted">この方へのおすすめは…</div>
+      <div class="rname" id="rName"></div>
+      <p id="rReason" style="font-size:14px;margin:8px 0"></p>
+      <div class="out" id="rScript"></div>
+      <div class="copybar">
+        <button class="btn ghost sm" onclick="copyText('rScript',this)">📋 説明文をコピー</button>
+        <button class="btn sm" onclick="jump('donyu')">📱 導入手順を見る</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 導入手順 -->
+  <section class="card" id="donyu">
+    <h2><span class="num">📱</span> 導入かんたん手順（スマホ版）</h2>
+    <p class="hint">お客様のスマホで一緒に操作しながら進めてください。どれも5〜10分で終わります。</p>
+
+    <details id="guide-gpt">
+      <summary><span class="badge" style="background:var(--gpt)">ChatGPT</span> のはじめ方</summary>
+      <ol class="steps">
+        <li>App Store／Google Play で「<b>ChatGPT</b>」と検索</li>
+        <li>作成者が「<b>OpenAI</b>」であることを確認してインストール（ニセモノアプリに注意！）</li>
+        <li>アプリを開いて「サインアップ」→ <b>Googleアカウント</b>か<b>メールアドレス</b>で登録</li>
+        <li>下の入力欄に「こんにちは。はじめて使います」と打って送信してみる</li>
+        <li>マイクのマークを押すと<b>音声でおしゃべり</b>もできることを紹介</li>
+      </ol>
+    </details>
+
+    <details id="guide-gem">
+      <summary><span class="badge" style="background:var(--gem)">Gemini</span> のはじめ方</summary>
+      <ol class="steps">
+        <li>Androidの場合：すでに「<b>Gemini</b>」アプリが入っていないか確認（Googleアシスタントの代わりに入っていることが多い）</li>
+        <li>なければ App Store／Google Play で「<b>Google Gemini</b>」と検索してインストール</li>
+        <li>お持ちの<b>Googleアカウント</b>（Gmailのアカウント）でログインするだけ。新規登録は不要なことが多い</li>
+        <li>「近くの子連れOKなカフェを教えて」など、検索っぽい質問で試してみる</li>
+        <li>Androidなら電源ボタン長押しなどで<b>すぐ呼び出せる</b>設定も紹介</li>
+      </ol>
+    </details>
+
+    <details id="guide-cop">
+      <summary><span class="badge" style="background:var(--cop)">Copilot</span> のはじめ方</summary>
+      <ol class="steps">
+        <li>スマホの場合：App Store／Google Play で「<b>Microsoft Copilot</b>」と検索してインストール</li>
+        <li><b>Microsoftアカウント</b>でログイン（なくても試せるが、あると履歴が残せる）</li>
+        <li>Windowsパソコンの場合：タスクバー（画面下）の<b>Copilotボタン</b>を押すだけで起動</li>
+        <li>「Excelで家計簿を作る手順を教えて」など仕事寄りの質問で試してみる</li>
+        <li>Word・Excelの中で直接使いたい場合は有料版（Copilot Pro／Microsoft 365）を案内</li>
+      </ol>
+    </details>
+
+    <details id="guide-cla">
+      <summary><span class="badge" style="background:var(--cla)">Claude</span> のはじめ方</summary>
+      <ol class="steps">
+        <li>App Store／Google Play で「<b>Claude</b>」と検索</li>
+        <li>作成者が「<b>Anthropic</b>」であることを確認してインストール</li>
+        <li><b>Googleアカウント</b>か<b>メールアドレス</b>で登録</li>
+        <li>「保育園の連絡帳に書く文章を、やわらかい言い方に直して」など文章系の相談で試してみる</li>
+        <li>長い文章やPDFを貼り付けて<b>要約</b>できることも紹介</li>
+      </ol>
+    </details>
+
+    <h3>🎓 導入後に教えてあげると喜ばれる「最初の使い方」5つ</h3>
+    <div class="out" id="firstUses">・献立の相談 →「冷蔵庫に豚肉ともやしがあります。今夜の夕飯どうしよう？」
+・文章の下書き →「幼稚園の先生へのお礼のメッセージを考えて」
+・調べものの時短 →「小学1年生でもわかるように、日食って何か説明して」
+・愚痴・相談相手 →「ちょっと聞いてほしいことがあるんだけど…」
+・写真で質問 →（植物や書類の写真を撮って）「これ何？」「これどういう意味？」</div>
+    <div class="copybar"><button class="btn ghost sm" onclick="copyText('firstUses',this)">📋 コピー</button></div>
+  </section>
+
+  <!-- ヒアリングシート -->
+  <section class="card" id="hearing">
+    <h2><span class="num">📝</span> 初回ヒアリングシート</h2>
+    <p class="hint">お客様に最初に聞くことリスト。チェックしながら進めれば聞き漏れゼロ。</p>
+    <div id="checks">
+      <label class="check"><input type="checkbox"><span>スマホの機種は？（iPhone／Android）＋ パソコンは持っている？</span></label>
+      <label class="check"><input type="checkbox"><span>普段よく使うアプリ・サービスは？（LINE／Gmail／Word・Excel など）</span></label>
+      <label class="check"><input type="checkbox"><span>AIで何をしたい？ 何に困っている？（例：文章が苦手、調べものが大変）</span></label>
+      <label class="check"><input type="checkbox"><span>Googleアカウント（Gmail）は持っている？ パスワードはわかる？</span></label>
+      <label class="check"><input type="checkbox"><span>月にかけられる予算は？（無料希望／月3,000円くらいOK）</span></label>
+      <label class="check"><input type="checkbox"><span>文字入力は得意？（苦手なら音声入力メインで案内）</span></label>
+      <label class="check"><input type="checkbox"><span>心配なことは？（料金・個人情報・むずかしそう など）→ 先に不安をつぶす</span></label>
+      <label class="check"><input type="checkbox"><span>導入後のサポート希望は？（LINEで質問したい／月1回会って教えてほしい）</span></label>
+    </div>
+    <div class="copybar">
+      <button class="btn ghost sm" onclick="copyChecks(this)">📋 リストをコピー</button>
+      <button class="btn ghost sm" onclick="resetChecks()">↺ チェックをリセット</button>
+    </div>
+
+    <h3>⚠️ 必ず伝える注意ポイント（トラブル防止）</h3>
+    <ul style="font-size:13.5px;margin:6px 0;padding-left:20px">
+      <li>AIも<b>間違えることがある</b>。大事なこと（お金・健康・契約）は必ず自分でも確認</li>
+      <li><b>個人情報</b>（住所・口座番号・マイナンバーなど）は入力しない</li>
+      <li>有料プランは<b>本人の同意を得てから</b>。勝手に契約しない（代行トラブルの元）</li>
+      <li>パスワードは<b>お客様自身に管理してもらう</b>（メモの保管場所まで一緒に決めると親切）</li>
+    </ul>
+  </section>
+
+  <!-- 料金メニュー例 -->
+  <section class="card" id="menu">
+    <h2><span class="num">💰</span> サービスメニューの作り方（例）</h2>
+    <p class="hint">導入代行の商品設計サンプルです。自分の地域・客層に合わせて金額は調整してください。</p>
+    <table>
+      <tr><th>メニュー</th><th>内容</th><th>時間</th><th>料金の目安</th></tr>
+      <tr><td><b>①はじめてのAI体験</b></td><td>診断＋1つのAIをインストール＋基本の使い方レッスン</td><td>60分</td><td>3,000〜5,000円</td></tr>
+      <tr><td><b>②じっくり導入コース</b></td><td>①＋活用レッスン2回（音声入力・写真質問・文章作成など）</td><td>60分×3回</td><td>10,000〜15,000円</td></tr>
+      <tr><td><b>③月額サポート</b></td><td>LINEで質問し放題＋月1回のオンライン相談</td><td>—</td><td>月1,000〜3,000円</td></tr>
+      <tr><td><b>④法人・お店向け</b></td><td>スタッフ向けAI研修＋業務での活用提案（Copilot中心）</td><td>2時間〜</td><td>20,000円〜</td></tr>
+    </table>
+    <p class="muted" style="margin-top:8px">💡 コツ：①を安めにして入口をつくり、③の月額サポートで長くお付き合いするのが安定します。②③への案内は①の最後に必ず一言添える。</p>
+  </section>
+
+  <!-- トーク・テンプレ -->
+  <section class="card" id="talk">
+    <h2><span class="num">💬</span> そのまま使えるトーク＆文例集</h2>
+    <p class="hint">コピーしてLINE・インスタ・チラシに使えます。</p>
+
+    <h3>📣 集客用SNS投稿文</h3>
+    <div class="out" id="tpl1">「ChatGPTって聞いたことあるけど、何がなんだかわからない…」
+そんな方のための【AIはじめて導入サポート】やってます😊
+
+✅ あなたに合うAIを診断（ChatGPT／Gemini／Copilot／Claude）
+✅ スマホへのインストール＆設定を一緒に
+✅ 明日から使える「最初の使い方」レッスン付き
+
+スマホだけでOK！ 60分でAIデビューできます✨
+気になる方は「AI」とコメントかDMください🕊</div>
+    <div class="copybar"><button class="btn ghost sm" onclick="copyText('tpl1',this)">📋 コピー</button></div>
+
+    <h3>🗣 初回の説明トーク（不安をほぐす）</h3>
+    <div class="out" id="tpl2">「AIって聞くとむずかしそうですよね。でも実は、LINEでお友達にメッセージを送るのと同じなんです。
+話しかけると、なんでも答えてくれる物知りなお友達が1人増える、というイメージです。
+
+有名なものが4つあって、
+・ChatGPT＝いちばん有名な、なんでも相談役
+・Gemini＝Googleの調べもの係
+・Copilot＝WordやExcelを手伝う仕事の助手
+・Claude＝文章がていねいな言葉のプロ
+です。
+
+〇〇さんの場合は普段△△をよく使っているので、まずは□□からはじめるのがおすすめですよ。
+無料ではじめられるので、お金の心配もいりません。」</div>
+    <div class="copybar"><button class="btn ghost sm" onclick="copyText('tpl2',this)">📋 コピー</button></div>
+
+    <h3>💌 導入後のフォローLINE（3日後に送る）</h3>
+    <div class="out" id="tpl3">〇〇さん、先日はありがとうございました😊
+その後、AIとおしゃべりできていますか？
+
+もし「何を聞いたらいいかわからない…」となっていたら、
+今夜の夕飯を相談してみてください🍳
+「冷蔵庫に〇〇があります。夕飯どうしよう？」でOKです！
+
+わからないことがあったら、いつでもこのLINEで聞いてくださいね✨
+（毎月のサポートプランもあるので、よければご案内します）</div>
+    <div class="copybar"><button class="btn ghost sm" onclick="copyText('tpl3',this)">📋 コピー</button></div>
+  </section>
+
+  <div class="footer">
+    AI導入代行サポーター ｜ 料金・仕様は2026年7月時点の目安です。契約前に各公式サイトで最新情報をご確認ください。
+  </div>
+</main>
+
+<script>
+const AI = {
+  gpt:{name:"ChatGPT（チャットGPT）", guide:"guide-gpt",
+    reason:"いちばん有名で情報も多く、アプリも使いやすいので、はじめての1台目にぴったりです。会話・相談・文章づくりを何でもそつなくこなします。",
+    script:"〇〇さんには「ChatGPT」がおすすめです！\nいちばん有名なAIで、LINEみたいに話しかけるだけでなんでも答えてくれます。\n無料ではじめられて、声でおしゃべりもできますよ😊"},
+  gem:{name:"Gemini（ジェミニ）", guide:"guide-gem",
+    reason:"GmailやAndroidをお使いなので、Google製のGeminiがいちばん相性が良いです。今のGoogleアカウントでそのままログインでき、調べものにも強いです。",
+    script:"〇〇さんには「Gemini」がおすすめです！\nGoogleが作ったAIなので、いつものGmailのアカウントでそのまま使えます。\n調べものが得意で、Androidスマホとの相性もばっちりです😊"},
+  cop:{name:"Copilot（コパイロット）", guide:"guide-cop",
+    reason:"WordやExcelなどお仕事でパソコンをお使いなので、Microsoft製のCopilotが最適です。Windowsに標準搭載で、資料作成をそのまま手伝ってくれます。",
+    script:"〇〇さんには「Copilot」がおすすめです！\nWordやExcelを作っているMicrosoftのAIで、お仕事の資料づくりが得意です。\nWindowsパソコンなら、もう入っているのですぐ使えますよ😊"},
+  cla:{name:"Claude（クロード）", guide:"guide-cla",
+    reason:"文章づくりを重視されるので、日本語がていねいで文章力の高いClaudeがおすすめです。お手紙・ブログ・長い文書の要約が得意です。",
+    script:"〇〇さんには「Claude」がおすすめです！\n文章がとても上手なAIで、ていねいで自然な日本語を書いてくれます。\nお手紙やブログの下書き、長い文章の要約が得意ですよ😊"}
+};
+
+document.querySelectorAll('.q').forEach(q=>{
+  q.querySelectorAll('.opt').forEach(o=>{
+    o.addEventListener('click',()=>{
+      q.querySelectorAll('.opt').forEach(x=>x.classList.remove('on'));
+      o.classList.add('on');
+    });
+  });
+});
+
+function diagnose(){
+  const score={gpt:0,gem:0,cop:0,cla:0};
+  let answered=0, freeFirst=false;
+  document.querySelectorAll('.q').forEach(q=>{
+    const on=q.querySelector('.opt.on');
+    if(!on) return;
+    answered++;
+    if(on.dataset.free) freeFirst=true;
+    (on.dataset.s||"").split(',').forEach(pair=>{
+      if(!pair) return;
+      const [k,v]=pair.split(':');
+      score[k]+=Number(v);
+    });
+  });
+  if(answered===0){ alert("質問に答えてから押してください😊"); return; }
+  const order=["gpt","gem","cop","cla"]; // 同点ならChatGPT優先
+  let best=order[0];
+  order.forEach(k=>{ if(score[k]>score[best]) best=k; });
+  const a=AI[best];
+  document.getElementById('rName').textContent=a.name;
+  document.getElementById('rReason').textContent=a.reason
+    +(freeFirst?" まずは無料プランで十分です。慣れてから有料を検討しましょう。":"");
+  document.getElementById('rScript').textContent=a.script;
+  const r=document.getElementById('result');
+  r.style.display='block';
+  document.getElementById(a.guide).open=true;
+  r.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+function jump(id){ document.getElementById(id).scrollIntoView({behavior:'smooth'}); }
+
+function copyText(id,btn){
+  const t=document.getElementById(id).textContent;
+  navigator.clipboard.writeText(t).then(()=>flash(btn)).catch(()=>{
+    const ta=document.createElement('textarea'); ta.value=t; document.body.appendChild(ta);
+    ta.select(); document.execCommand('copy'); ta.remove(); flash(btn);
+  });
+}
+function flash(btn){ const o=btn.textContent; btn.textContent="✅ コピーしました"; setTimeout(()=>btn.textContent=o,1500); }
+
+function copyChecks(btn){
+  const lines=[...document.querySelectorAll('#checks .check span')].map(s=>"□ "+s.textContent);
+  navigator.clipboard.writeText(lines.join("\n")).then(()=>flash(btn));
+}
+function resetChecks(){ document.querySelectorAll('#checks input').forEach(c=>c.checked=false); }
+</script>
+</body>
+</html>
